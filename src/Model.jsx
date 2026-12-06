@@ -1,20 +1,21 @@
-import { Temporal } from 'temporal-polyfill'
-
 class Model {
   constructor() {
-    const now = Temporal.Now.zonedDateTimeISO()
-
-    const formattedTime = now.toLocaleString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true,
-    })
-
     this.state = {
-      BigClock: formattedTime,
-      quote: 'Cogito ergo sum. --Descartes',
+      BigClock: '',
+      countdownTarget: null,
+      countdownTargetLabel: null,
+      countdownDisplay: null,
+      countdownDone: false,
+      settings: {
+        use24Hour: false,
+        showSeconds: true,
+        theme: 'auto',
+        font: 'sans',
+        layout: 'center',
+        backdrop: 'none',
+      },
     }
+    this.tellViewToUpdate = null
   }
 
   getReactState() {
