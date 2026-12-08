@@ -7,14 +7,14 @@
   </style>
   <path
     class="ink"
-    d="M16 4C24 4 28 8 28 16C28 24 24 28 16 28C8 28 4 24 4 16C4 8 8 4 16 4Z"
-    stroke-width="2.4"
+    d="M16 2C25.5 2 30 6.5 30 16C30 25.5 25.5 30 16 30C6.5 30 2 25.5 2 16C2 6.5 6.5 2 16 2Z"
+    stroke-width="2.6"
     stroke-linejoin="round"
   />
   <path
     class="ink"
-    d="M10.5 12.5C12 14.8 13.8 15.8 16 16C16.2 12.8 17.2 10.2 19.5 8.5"
-    stroke-width="2.4"
+    d="M9.5 12C11.5 14.8 13.5 15.8 16 16C16.3 12.2 17.5 9.2 20.2 7.2"
+    stroke-width="2.6"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
