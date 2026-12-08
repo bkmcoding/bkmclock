@@ -12,6 +12,7 @@ class Model {
         theme: 'auto',
         font: 'sans',
         layout: 'center',
+        size: 'normal',
         backdrop: 'none',
       },
     }

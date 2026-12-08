@@ -20,7 +20,7 @@ class Control {
     this.model.setUpdater(null)
   }
 
-  applyAppearance({ theme, font, layout, backdrop }) {
+  applyAppearance({ theme, font, layout, size, backdrop }) {
     const { dataset } = document.documentElement
     const setOrClear = (key, value, clearVal) => {
       if (!value || value === clearVal) delete dataset[key]
@@ -30,6 +30,7 @@ class Control {
     setOrClear('theme', theme, 'auto')
     dataset.font = font
     dataset.layout = layout
+    dataset.size = size
     setOrClear('backdrop', backdrop, 'none')
   }
 
