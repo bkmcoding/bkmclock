@@ -27,6 +27,10 @@ const SELECT_CONTROLS = [
       { value: 'auto', label: 'Auto' },
       { value: 'light', label: 'Light' },
       { value: 'dark', label: 'Dark' },
+      { value: 'charcoal', label: 'Charcoal' },
+      { value: 'dusk', label: 'Dusk' },
+      { value: 'espresso', label: 'Espresso' },
+      { value: 'plum', label: 'Plum' },
       { value: 'paper', label: 'Paper' },
       { value: 'nordic', label: 'Nordic' },
       { value: 'cobalt', label: 'Cobalt' },
@@ -36,28 +40,38 @@ const SELECT_CONTROLS = [
     ],
   },
   {
-    key: 'font',
-    label: 'Font',
-    options: [
-      { value: 'sans', label: 'Sans' },
-      { value: 'bricolage', label: 'Bricolage' },
-      { value: 'newsreader', label: 'Serif' },
-      { value: 'space', label: 'Grotesk' },
-      { value: 'plex', label: 'Mono' },
-      { value: 'condensed', label: 'Tall' },
-    ],
-  },
-  {
     key: 'layout',
     label: 'View',
     options: [
       { value: 'center', label: 'Center' },
-      { value: 'compact', label: 'Quiet' },
-      { value: 'hero', label: 'Large' },
-      { value: 'corner', label: 'Corner' },
-      { value: 'split', label: 'Split' },
+      { value: 'stacked', label: 'Stacked' },
+      { value: 'exam', label: 'Exam' },
+      { value: 'equal', label: 'Equal' },
+      { value: 'card', label: 'Card' },
     ],
   },
+  {
+    key: 'size',
+    label: 'Size',
+    options: [
+      { value: 'xlarge', label: 'Very Large' },
+      { value: 'large', label: 'Large' },
+      { value: 'normal', label: 'Normal' },
+      { value: 'small', label: 'Small' },
+    ],
+  },
+]
+
+const FONT_OPTIONS = [
+  { id: 'sans', label: 'Sans', family: "'Inter', var(--sans)" },
+  { id: 'bricolage', label: 'Bricolage', family: "'Bricolage Grotesque', var(--sans)" },
+  { id: 'newsreader', label: 'Newsreader', family: "'Newsreader', Georgia, serif" },
+  { id: 'harmond', label: 'Harmond', family: "'Harmond', 'Instrument Serif', Georgia, serif" },
+  { id: 'clash', label: 'Clash Display', family: "'Clash Display', var(--sans)" },
+  { id: 'satoshi', label: 'Satoshi', family: "'Satoshi', var(--sans)" },
+  { id: 'whois', label: 'Whois Mono', family: "'Whoismono', var(--mono)" },
+  { id: 'cabinet', label: 'Cabinet', family: "'Cabinet Grotesk', var(--sans)" },
+  { id: 'plex', label: 'Plex Mono', family: "'IBM Plex Mono', var(--mono)" },
 ]
 
 const BACKDROP_THEMES = [
@@ -89,6 +103,7 @@ class View extends Component {
       period: new Date().getHours() >= 12 ? 'PM' : 'AM',
       settingsOpen: false,
       glassOpen: false,
+      fontOpen: false,
       controlsHidden: false,
     }
   }
@@ -112,6 +127,13 @@ class View extends Component {
 
   toggle = (key) => {
     this.setState((prev) => ({ [key]: !prev[key] }))
+  }
+
+  toggleTray = (key) => {
+    this.setState((prev) => ({
+      glassOpen: key === 'glassOpen' ? !prev.glassOpen : false,
+      fontOpen: key === 'fontOpen' ? !prev.fontOpen : false,
+    }))
   }
 
   focusAndSelect = (ref) => {
@@ -191,69 +213,120 @@ class View extends Component {
     const { BigClock, countdownDisplay, countdownTargetLabel, countdownDone, settings } =
       this.control.model.getReactState()
     const isActive = countdownDisplay !== null
+    const isExamHero = settings.layout === 'exam' && isActive
     const activeBackdrop = BACKDROP_THEMES.find((b) => b.id === settings.backdrop) ?? BACKDROP_THEMES[0]
+    const activeFont = FONT_OPTIONS.find((f) => f.id === settings.font) ?? FONT_OPTIONS[0]
     const glassTrayOpen = this.state.settingsOpen && this.state.glassOpen
+    const fontTrayOpen = this.state.settingsOpen && this.state.fontOpen
     const { settingsOpen, controlsHidden } = this.state
+    const primaryText = isExamHero ? countdownDisplay : BigClock
 
     return (
       <div className={`app-shell${isActive ? ' is-active' : ''}`}>
         <div className={`settings-drawer${settingsOpen ? ' is-open' : ''}`} aria-hidden={!settingsOpen}>
           <div className="settings-drawer-inner">
             <div className="settings-drawer-content" role="region" aria-label="Clock settings">
-              {TOGGLE_CONTROLS.map((group) => (
-                <div key={group.key} className="setting-pill-group">
-                  <span className="setting-label">{group.label}</span>
-                  <div className="segmented-control" role="group" aria-label={group.label}>
-                    {group.options.map((opt) => {
-                      const selected = settings[group.key] === opt.value
-                      return (
-                        <button
-                          key={String(opt.value)}
-                          type="button"
-                          className={`segmented-opt${selected ? ' is-selected' : ''}`}
-                          tabIndex={settingsOpen ? 0 : -1}
-                          aria-pressed={selected}
-                          onClick={() => this.control.updateSetting(group.key, opt.value)}
-                        >
-                          {opt.label}
-                        </button>
-                      )
-                    })}
+              <div className="setting-zone">
+                {TOGGLE_CONTROLS.map((group) => (
+                  <div key={group.key} className="setting-pill-group">
+                    <span className="setting-label">{group.label}</span>
+                    <div className="segmented-control" role="group" aria-label={group.label}>
+                      {group.options.map((opt) => {
+                        const selected = settings[group.key] === opt.value
+                        return (
+                          <button
+                            key={String(opt.value)}
+                            type="button"
+                            className={`segmented-opt${selected ? ' is-selected' : ''}`}
+                            tabIndex={settingsOpen ? 0 : -1}
+                            aria-pressed={selected}
+                            onClick={() => this.control.updateSetting(group.key, opt.value)}
+                          >
+                            {opt.label}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
 
-              {SELECT_CONTROLS.map((item) => (
-                <label key={item.key} className="setting-pill-group">
-                  <span className="setting-label">{item.label}</span>
-                  <select
-                    className="setting-select"
-                    value={settings[item.key]}
+              <div className="setting-zone">
+                <div className="setting-pill-group">
+                  <span className="setting-label">Font</span>
+                  <button
+                    type="button"
+                    className={`font-toggle-btn${fontTrayOpen ? ' is-open' : ''}`}
                     tabIndex={settingsOpen ? 0 : -1}
-                    onChange={(e) => this.control.updateSetting(item.key, e.target.value)}
+                    aria-expanded={fontTrayOpen}
+                    onClick={() => this.toggleTray('fontOpen')}
                   >
-                    {item.options.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+                    <span style={{ fontFamily: activeFont.family }}>{activeFont.label}</span>
+                    <svg className="font-toggle-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                </div>
 
-              <button
-                type="button"
-                className={`glass-toggle-btn${this.state.glassOpen ? ' is-open' : ''}`}
-                tabIndex={settingsOpen ? 0 : -1}
-                aria-expanded={glassTrayOpen}
-                onClick={() => this.toggle('glassOpen')}
-              >
-                <span
-                  className={`glass-toggle-swatch${activeBackdrop.image ? '' : ' backdrop-thumb--solid'}`}
-                  style={activeBackdrop.image ? { backgroundImage: `url(${activeBackdrop.image})` } : undefined}
-                />
-                <span>Glass: {activeBackdrop.label}</span>
-              </button>
+                {SELECT_CONTROLS.map((item) => (
+                  <label key={item.key} className="setting-pill-group">
+                    <span className="setting-label">{item.label}</span>
+                    <select
+                      className="setting-select"
+                      value={settings[item.key]}
+                      tabIndex={settingsOpen ? 0 : -1}
+                      onChange={(e) => this.control.updateSetting(item.key, e.target.value)}
+                    >
+                      {item.options.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+
+              <div className="setting-zone">
+                <button
+                  type="button"
+                  className={`glass-toggle-btn${glassTrayOpen ? ' is-open' : ''}`}
+                  tabIndex={settingsOpen ? 0 : -1}
+                  aria-expanded={glassTrayOpen}
+                  onClick={() => this.toggleTray('glassOpen')}
+                >
+                  <span
+                    className={`glass-toggle-swatch${activeBackdrop.image ? '' : ' backdrop-thumb--solid'}`}
+                    style={activeBackdrop.image ? { backgroundImage: `url(${activeBackdrop.image})` } : undefined}
+                  />
+                  <span>{activeBackdrop.label}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className={`backdrop-tray${fontTrayOpen ? ' is-open' : ''}`} aria-hidden={!fontTrayOpen}>
+              <div className="backdrop-tray-inner">
+                <div className="font-grid" role="group" aria-label="Clock fonts">
+                  {FONT_OPTIONS.map((item) => {
+                    const selected = settings.font === item.id
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`font-card${selected ? ' is-selected' : ''}`}
+                        tabIndex={fontTrayOpen ? 0 : -1}
+                        aria-pressed={selected}
+                        onClick={() => this.control.updateSetting('font', item.id)}
+                      >
+                        <span className="font-sample" style={{ fontFamily: item.family }}>
+                          12:45
+                        </span>
+                        <span className="font-name">{item.label}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
 
             <div className={`backdrop-tray${glassTrayOpen ? ' is-open' : ''}`} aria-hidden={!glassTrayOpen}>
@@ -265,23 +338,16 @@ class View extends Component {
                       <button
                         key={item.id}
                         type="button"
-                        className={`backdrop-card${selected ? ' is-selected' : ''}`}
+                        className={`backdrop-card${item.image ? '' : ' backdrop-thumb--solid'}${selected ? ' is-selected' : ''}`}
+                        style={item.image ? { backgroundImage: `url(${item.image})` } : undefined}
                         tabIndex={glassTrayOpen ? 0 : -1}
                         aria-pressed={selected}
                         onClick={() => this.control.updateSetting('backdrop', item.id)}
                       >
-                        <span
-                          className={`backdrop-thumb${item.image ? '' : ' backdrop-thumb--solid'}`}
-                          style={item.image ? { backgroundImage: `url(${item.image})` } : undefined}
-                        >
-                          <span
-                            className="backdrop-glass-chip"
-                            style={{ backgroundColor: item.glass, color: item.ink }}
-                          >
-                            12:00
-                          </span>
+                        <span className="backdrop-bar" style={{ backgroundColor: item.glass, color: item.ink }}>
+                          <span className="backdrop-label">{item.label}</span>
+                          <span className="backdrop-time">12:00</span>
                         </span>
-                        <span className="backdrop-label">{item.label}</span>
                       </button>
                     )
                   })}
@@ -317,18 +383,38 @@ class View extends Component {
 
         <div className="clocks-row">
           <div className="primary-clock-wrap">
-            <h1 className="big-clock">{BigClock}</h1>
+            {isExamHero && (
+              <span className="exam-status-label">
+                {countdownDone ? `Done · ${countdownTargetLabel}` : `Until ${countdownTargetLabel}`}
+              </span>
+            )}
+            <h1 className={`big-clock${isExamHero && countdownDone ? ' big-clock--done' : ''}`}>
+              {primaryText.includes(' ') ? (
+                <>
+                  <span>{primaryText.slice(0, primaryText.lastIndexOf(' '))}</span>
+                  <span className="big-clock-meridiem">{primaryText.slice(primaryText.lastIndexOf(' ') + 1)}</span>
+                </>
+              ) : (
+                primaryText
+              )}
+            </h1>
           </div>
 
           <div className="secondary-clock-wrap" aria-hidden={!isActive}>
             <div
-              className={`mini-clock${countdownDone ? ' mini-clock--done' : ''}`}
+              className={`mini-clock${!isExamHero && countdownDone ? ' mini-clock--done' : ''}`}
               aria-live="polite"
             >
               <span className="mini-clock-label">
-                {countdownDone ? `Done · ${countdownTargetLabel}` : `Until ${countdownTargetLabel}`}
+                {isExamHero
+                  ? 'Current Time'
+                  : countdownDone
+                    ? `Done · ${countdownTargetLabel}`
+                    : `Until ${countdownTargetLabel}`}
               </span>
-              <span className="mini-clock-time">{countdownDisplay ?? '00:00:00'}</span>
+              <span className="mini-clock-time">
+                {isExamHero ? BigClock : (countdownDisplay ?? '00:00:00')}
+              </span>
             </div>
           </div>
         </div>
