@@ -20,7 +20,7 @@ class Control {
     this.model.setUpdater(null)
   }
 
-  applyAppearance({ theme, font, layout, size, backdrop }) {
+  applyAppearance({ theme, font, layout, size, backdrop, blurBackdrop }) {
     const { dataset } = document.documentElement
     const setOrClear = (key, value, clearVal) => {
       if (!value || value === clearVal) delete dataset[key]
@@ -32,11 +32,25 @@ class Control {
     dataset.layout = layout
     dataset.size = size
     setOrClear('backdrop', backdrop, 'none')
+    setOrClear(
+      'backdropBlur',
+      backdrop !== 'none' && backdrop !== 'festive' && blurBackdrop ? 'on' : '',
+      '',
+    )
   }
 
   updateSetting(key, value) {
     const { settings, countdownTarget } = this.model.getReactState()
     const nextSettings = { ...settings, [key]: value }
+    if (key === 'theme' && value === 'festive') {
+      nextSettings.backdrop = 'festive'
+    } else if (key === 'theme' && settings.backdrop === 'festive') {
+      nextSettings.backdrop = 'none'
+    } else if (key === 'backdrop' && value === 'festive') {
+      nextSettings.theme = 'festive'
+    } else if (key === 'backdrop' && settings.theme === 'festive') {
+      nextSettings.theme = 'auto'
+    }
     this.applyAppearance(nextSettings)
 
     const now = Temporal.Now.zonedDateTimeISO()

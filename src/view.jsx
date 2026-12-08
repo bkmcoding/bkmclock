@@ -1,4 +1,5 @@
 import { Component, createRef } from 'react'
+import FestiveScene from './FestiveScene.jsx'
 
 const TOGGLE_CONTROLS = [
   {
@@ -37,6 +38,7 @@ const SELECT_CONTROLS = [
       { value: 'matcha', label: 'Matcha' },
       { value: 'terracotta', label: 'Clay' },
       { value: 'amber', label: 'Amber' },
+      { value: 'festive', label: 'Festive' },
     ],
   },
   {
@@ -81,6 +83,7 @@ const BACKDROP_THEMES = [
   { id: 'forest', label: 'Forest', image: '/wallpapers/forest.jpg', glass: 'rgba(18, 28, 20, 0.48)', ink: '#eef4ea' },
   { id: 'study', label: 'Study', image: '/wallpapers/study.jpg', glass: 'rgba(22, 19, 17, 0.5)', ink: '#f2eadc' },
   { id: 'vista', label: 'Vista', image: '/wallpapers/vista.jpg', glass: 'rgba(22, 24, 26, 0.44)', ink: '#fdf4dc' },
+  { id: 'festive', label: 'Festive', image: '/wallpapers/festive.jpg', glass: 'rgba(18, 28, 22, 0.56)', ink: '#fdf4e3' },
 ]
 
 function stepWrapped(rawValue, delta, count, min = 0, pad = false) {
@@ -205,7 +208,7 @@ class View extends Component {
     }
 
     const hour24 = use24Hour ? hour : (hour % 12) + (this.state.period === 'PM' ? 12 : 0)
-    this.setState({ minutesInput: String(minute).padStart(2, '0') })
+    this.setState({ minutesInput: String(minute).padStart(2, '0'), controlsHidden: true })
     this.control.startCountdown(hour24, minute)
   }
 
@@ -223,84 +226,127 @@ class View extends Component {
 
     return (
       <div className={`app-shell${isActive ? ' is-active' : ''}`}>
+        {settings.backdrop === 'festive' && <FestiveScene />}
         <div className={`settings-drawer${settingsOpen ? ' is-open' : ''}`} aria-hidden={!settingsOpen}>
           <div className="settings-drawer-inner">
+            <div className="settings-mobile-header">Settings</div>
             <div className="settings-drawer-content" role="region" aria-label="Clock settings">
-              <div className="setting-zone">
-                {TOGGLE_CONTROLS.map((group) => (
-                  <div key={group.key} className="setting-pill-group">
-                    <span className="setting-label">{group.label}</span>
-                    <div className="segmented-control" role="group" aria-label={group.label}>
-                      {group.options.map((opt) => {
-                        const selected = settings[group.key] === opt.value
-                        return (
-                          <button
-                            key={String(opt.value)}
-                            type="button"
-                            className={`segmented-opt${selected ? ' is-selected' : ''}`}
-                            tabIndex={settingsOpen ? 0 : -1}
-                            aria-pressed={selected}
-                            onClick={() => this.control.updateSetting(group.key, opt.value)}
-                          >
-                            {opt.label}
-                          </button>
-                        )
-                      })}
+              <div className="setting-zone-group">
+                <span className="setting-zone-title">Clock</span>
+                <div className="setting-zone">
+                  {TOGGLE_CONTROLS.map((group) => (
+                    <div key={group.key} className="setting-pill-group">
+                      <span className="setting-label">{group.label}</span>
+                      <div className="segmented-control" role="group" aria-label={group.label}>
+                        {group.options.map((opt) => {
+                          const selected = settings[group.key] === opt.value
+                          return (
+                            <button
+                              key={String(opt.value)}
+                              type="button"
+                              className={`segmented-opt${selected ? ' is-selected' : ''}`}
+                              tabIndex={settingsOpen ? 0 : -1}
+                              aria-pressed={selected}
+                              onClick={() => this.control.updateSetting(group.key, opt.value)}
+                            >
+                              {opt.label}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="setting-zone">
-                <div className="setting-pill-group">
-                  <span className="setting-label">Font</span>
-                  <button
-                    type="button"
-                    className={`font-toggle-btn${fontTrayOpen ? ' is-open' : ''}`}
-                    tabIndex={settingsOpen ? 0 : -1}
-                    aria-expanded={fontTrayOpen}
-                    onClick={() => this.toggleTray('fontOpen')}
-                  >
-                    <span style={{ fontFamily: activeFont.family }}>{activeFont.label}</span>
-                    <svg className="font-toggle-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
+                  ))}
                 </div>
-
-                {SELECT_CONTROLS.map((item) => (
-                  <label key={item.key} className="setting-pill-group">
-                    <span className="setting-label">{item.label}</span>
-                    <select
-                      className="setting-select"
-                      value={settings[item.key]}
-                      tabIndex={settingsOpen ? 0 : -1}
-                      onChange={(e) => this.control.updateSetting(item.key, e.target.value)}
-                    >
-                      {item.options.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
               </div>
 
-              <div className="setting-zone">
-                <button
-                  type="button"
-                  className={`glass-toggle-btn${glassTrayOpen ? ' is-open' : ''}`}
-                  tabIndex={settingsOpen ? 0 : -1}
-                  aria-expanded={glassTrayOpen}
-                  onClick={() => this.toggleTray('glassOpen')}
-                >
-                  <span
-                    className={`glass-toggle-swatch${activeBackdrop.image ? '' : ' backdrop-thumb--solid'}`}
-                    style={activeBackdrop.image ? { backgroundImage: `url(${activeBackdrop.image})` } : undefined}
-                  />
-                  <span>{activeBackdrop.label}</span>
-                </button>
+              <div className="setting-zone-group">
+                <span className="setting-zone-title">Style</span>
+                <div className="setting-zone">
+                  <div className="setting-pill-group">
+                    <span className="setting-label">Font</span>
+                    <button
+                      type="button"
+                      className={`font-toggle-btn${fontTrayOpen ? ' is-open' : ''}`}
+                      tabIndex={settingsOpen ? 0 : -1}
+                      aria-expanded={fontTrayOpen}
+                      onClick={() => this.toggleTray('fontOpen')}
+                    >
+                      <span style={{ fontFamily: activeFont.family }}>{activeFont.label}</span>
+                      <svg className="font-toggle-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {SELECT_CONTROLS.map((item) => (
+                    <label key={item.key} className="setting-pill-group">
+                      <span className="setting-label">{item.label}</span>
+                      <select
+                        className="setting-select"
+                        value={settings[item.key]}
+                        tabIndex={settingsOpen ? 0 : -1}
+                        onChange={(e) => this.control.updateSetting(item.key, e.target.value)}
+                      >
+                        {item.options.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="setting-zone-group">
+                <span className="setting-zone-title">Scene</span>
+                <div className="setting-zone">
+                  <div className="setting-pill-group">
+                    <span className="setting-label setting-label--mobile">Background</span>
+                    <button
+                      type="button"
+                      className={`glass-toggle-btn${glassTrayOpen ? ' is-open' : ''}`}
+                      tabIndex={settingsOpen ? 0 : -1}
+                      aria-expanded={glassTrayOpen}
+                      onClick={() => this.toggleTray('glassOpen')}
+                    >
+                      <span
+                        className={`glass-toggle-swatch${activeBackdrop.image ? '' : ' backdrop-thumb--solid'}`}
+                        style={activeBackdrop.image ? { backgroundImage: `url(${activeBackdrop.image})` } : undefined}
+                      />
+                      <span>{activeBackdrop.label}</span>
+                      <svg className="font-toggle-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {settings.backdrop !== 'none' && settings.backdrop !== 'festive' && (
+                    <div className="setting-pill-group">
+                      <span className="setting-label">Blur</span>
+                      <div className="segmented-control" role="group" aria-label="Blur background">
+                        {[
+                          { value: false, label: 'Off' },
+                          { value: true, label: 'On' },
+                        ].map((opt) => {
+                          const selected = settings.blurBackdrop === opt.value
+                          return (
+                            <button
+                              key={String(opt.value)}
+                              type="button"
+                              className={`segmented-opt${selected ? ' is-selected' : ''}`}
+                              tabIndex={settingsOpen ? 0 : -1}
+                              aria-pressed={selected}
+                              onClick={() => this.control.updateSetting('blurBackdrop', opt.value)}
+                            >
+                              {opt.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 

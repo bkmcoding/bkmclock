@@ -14,6 +14,7 @@ class Model {
         layout: 'center',
         size: 'normal',
         backdrop: 'none',
+        blurBackdrop: false,
       },
     }
     this.tellViewToUpdate = null
