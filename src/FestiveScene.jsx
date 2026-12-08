@@ -46,6 +46,7 @@ export default function FestiveScene() {
     if (!ctx) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const motionScale = reducedMotion ? 0.35 : 1
     let width = window.innerWidth
     let height = window.innerHeight
     let dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -59,13 +60,11 @@ export default function FestiveScene() {
     }
 
     const resize = () => {
-      width = window.innerWidth
-      height = window.innerHeight
+      width = canvas.clientWidth || window.innerWidth
+      height = canvas.clientHeight || window.innerHeight
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       initFlakes()
     }
@@ -96,28 +95,24 @@ export default function FestiveScene() {
     const renderFrame = () => {
       ctx.clearRect(0, 0, width, height)
       tick += 1
-      const wind = Math.sin(tick * 0.0045) * 0.28
+      const wind = Math.sin(tick * 0.0045) * 0.28 * motionScale
 
       for (let i = 0; i < flakes.length; i += 1) {
         const flake = flakes[i]
-        if (!reducedMotion) {
-          flake.phase += flake.phaseSpeed
-          flake.y += flake.speedY
-          flake.x += Math.sin(flake.phase) * flake.driftAmp + wind
+        flake.phase += flake.phaseSpeed * motionScale
+        flake.y += flake.speedY * motionScale
+        flake.x += Math.sin(flake.phase) * flake.driftAmp * motionScale + wind
 
-          if (flake.x > width + 16) flake.x = -16
-          else if (flake.x < -16) flake.x = width + 16
+        if (flake.x > width + 16) flake.x = -16
+        else if (flake.x < -16) flake.x = width + 16
 
-          if (flake.y > height - 10) {
-            flakes[i] = createFlake(width, height, false)
-          }
+        if (flake.y > height - 10) {
+          flakes[i] = createFlake(width, height, false)
         }
         drawFlake(flake)
       }
 
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(renderFrame)
-      }
+      rafId = window.requestAnimationFrame(renderFrame)
     }
 
     resize()
