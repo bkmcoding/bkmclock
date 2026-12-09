@@ -56,6 +56,7 @@ const SELECT_CONTROLS = [
     key: 'size',
     label: 'Size',
     options: [
+      { value: 'max', label: 'Maximum' },
       { value: 'xlarge', label: 'Very Large' },
       { value: 'large', label: 'Large' },
       { value: 'normal', label: 'Normal' },
