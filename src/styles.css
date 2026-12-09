@@ -21,6 +21,8 @@
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --clock-font: 'Inter', var(--sans);
   --font-scale: 1;
+  --seconds-scale: 1;
+  --active-seconds-scale: 1;
   --clock-size: clamp(4.25rem, 15vw, 16rem);
   --clock-size-active: clamp(3.5rem, 12vw, 12.5rem);
   --mini-size: clamp(1.45rem, 2.8vw, 2.6rem);
@@ -271,7 +273,7 @@
 
 :root[data-font='harmond'] {
   --clock-font: 'Harmond', 'Instrument Serif', Georgia, serif;
-  --font-scale: 1.36;
+  --font-scale: 1.48;
 }
 
 :root[data-font='clash'] {
@@ -343,6 +345,7 @@ body {
 :root[data-backdrop='festive'] .app-shell::before {
   filter: blur(6px) saturate(1.18);
   transform: scale(1.04);
+  will-change: transform;
 }
 
 :root[data-backdrop] .settings-drawer-inner,
@@ -779,6 +782,31 @@ body {
   --mini-size: clamp(2.25rem, 4.8vw, 5rem);
 }
 
+:root[data-size='max'] {
+  --clock-size: clamp(6.25rem, 21.8vw, 27rem);
+  --clock-size-active: clamp(4.4rem, 15vw, 18rem);
+  --mini-size: clamp(2.45rem, 5.3vw, 5.6rem);
+}
+
+:root[data-size='max'] .app-shell {
+  padding: 0 clamp(8px, 1.4vw, 20px);
+}
+
+:root[data-size='max'] .settings-drawer {
+  width: calc(100% + clamp(16px, 2.8vw, 40px));
+  margin-inline: calc(-1 * clamp(8px, 1.4vw, 20px));
+}
+
+:root[data-size='max'] .app-shell.is-active .secondary-clock-wrap {
+  margin-left: clamp(14px, 2vw, 28px);
+  padding-left: clamp(14px, 2vw, 28px);
+}
+
+:root[data-seconds='off'] {
+  --seconds-scale: 1.34;
+  --active-seconds-scale: 1.26;
+}
+
 :root[data-layout='stacked'] .clocks-row {
   flex-direction: column;
 }
@@ -845,11 +873,11 @@ body {
 }
 
 :root[data-layout='card'] .big-clock {
-  font-size: calc(var(--clock-size) * var(--font-scale, 1) * 0.78);
+  font-size: calc(var(--clock-size) * var(--font-scale, 1) * var(--seconds-scale, 1) * 0.78);
 }
 
 :root[data-layout='card'] .app-shell.is-active .big-clock {
-  font-size: calc(var(--clock-size-active) * var(--font-scale, 1) * 0.78);
+  font-size: calc(var(--clock-size-active) * var(--font-scale, 1) * var(--active-seconds-scale, 1) * 0.78);
 }
 
 .primary-clock-wrap {
@@ -866,7 +894,7 @@ body {
   font-family: var(--clock-font);
   font-weight: 500;
   color: var(--text-h);
-  font-size: calc(var(--clock-size) * var(--font-scale, 1));
+  font-size: calc(var(--clock-size) * var(--font-scale, 1) * var(--seconds-scale, 1));
   font-variant-numeric: tabular-nums;
   line-height: 0.92;
   letter-spacing: -0.04em;
@@ -887,7 +915,7 @@ body {
 }
 
 .app-shell.is-active .big-clock {
-  font-size: calc(var(--clock-size-active) * var(--font-scale, 1));
+  font-size: calc(var(--clock-size-active) * var(--font-scale, 1) * var(--active-seconds-scale, 1));
 }
 
 .secondary-clock-wrap {
@@ -1361,6 +1389,21 @@ body {
     --mini-size: clamp(2.75rem, 12.2vw, 5.25rem);
   }
 
+  :root[data-size='max'] {
+    --clock-size: clamp(4.25rem, 21.5vw, 13.5rem);
+    --clock-size-active: clamp(4rem, 20vw, 12.5rem);
+    --mini-size: clamp(3rem, 13.5vw, 6rem);
+  }
+
+  :root[data-size='max'] .app-shell {
+    padding: 0 8px;
+  }
+
+  :root[data-seconds='off'] {
+    --seconds-scale: 1.26;
+    --active-seconds-scale: 1.22;
+  }
+
   .clocks-row {
     flex-direction: column;
   }
@@ -1411,12 +1454,26 @@ body {
   display: block;
 }
 
+.festive-snowmist {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(110px, 18vh, 210px);
+  background: linear-gradient(
+    to top,
+    rgba(204, 218, 236, 0.22) 0%,
+    rgba(176, 196, 220, 0.08) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
 .festive-snowdrift {
   position: absolute;
   left: -2vw;
   right: -2vw;
   bottom: -2px;
-  height: clamp(72px, 12vh, 132px);
+  height: clamp(64px, 10.5vh, 118px);
   pointer-events: none;
 }
 
@@ -1430,35 +1487,12 @@ body {
 
 .festive-drift--back {
   height: 100%;
-  fill: rgba(196, 214, 234, 0.34);
-  filter: blur(1.5px);
-  animation: snow-drift-settle 24s ease-in-out infinite alternate;
 }
 
 .festive-drift--mid {
-  height: 86%;
-  fill: rgba(226, 236, 246, 0.62);
-  filter: drop-shadow(0 -6px 18px rgba(185, 210, 238, 0.22));
-  animation: snow-drift-settle 18s ease-in-out -6s infinite alternate;
+  height: 82%;
 }
 
 .festive-drift--front {
-  height: 74%;
-  filter: drop-shadow(0 -4px 16px rgba(255, 246, 228, 0.28));
-}
-
-@keyframes snow-drift-settle {
-  from {
-    transform: translateY(3px) scaleY(0.97);
-  }
-  to {
-    transform: translateY(0) scaleY(1.03);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .festive-drift--back,
-  .festive-drift--mid {
-    animation: none;
-  }
+  height: 68%;
 }
